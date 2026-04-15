@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "movie-hero",
+      "description": "Cinematic theater background",
+      "imageUrl": "https://picsum.photos/seed/cine1/1200/600",
+      "imageHint": "cinema theater"
+    },
+    {
+      "id": "movie-poster-1",
+      "description": "Abstract movie poster",
+      "imageUrl": "https://picsum.photos/seed/m1/400/600",
+      "imageHint": "movie poster"
+    },
+    {
+      "id": "movie-poster-2",
+      "description": "Action movie poster",
+      "imageUrl": "https://picsum.photos/seed/m2/400/600",
+      "imageHint": "action movie"
+    },
+    {
+      "id": "movie-poster-3",
+      "description": "Sci-fi movie poster",
+      "imageUrl": "https://picsum.photos/seed/m3/400/600",
+      "imageHint": "sci-fi movie"
+    }
+  ]
+}
