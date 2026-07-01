@@ -1,7 +1,6 @@
-
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { 
   Dialog, 
@@ -19,9 +18,17 @@ import {
   ExternalLink, 
   Clapperboard,
   Users,
-  Film
+  Film,
+  Bookmark,
+  CheckCircle2,
+  Loader2
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useFirestore, useUser } from "@/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
+import { useToast } from "@/hooks/use-toast";
 
 interface Movie {
   title: string;
@@ -40,12 +47,61 @@ interface MovieDetailDialogProps {
 }
 
 export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogProps) {
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const { firestore } = useFirestore() as any;
+  const { user } = useUser();
+  const { toast } = useToast();
+
   if (!movie) return null;
 
   const placeholderUrl = `https://picsum.photos/seed/${encodeURIComponent(movie.title)}/600/900`;
 
+  const handleSaveToWatchlist = () => {
+    if (!user) {
+      toast({
+        title: "Sign in required",
+        description: "Please log in to save movies to your watchlist.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    const movieId = movie.title.replace(/\s+/g, '-').toLowerCase();
+    const docRef = doc(firestore, 'users', user.uid, 'savedRecommendations', movieId);
+
+    setDoc(docRef, {
+      ...movie,
+      savedAt: new Date().toISOString(),
+    }, { merge: true })
+      .then(() => {
+        setIsSaved(true);
+        toast({
+          title: "Saved!",
+          description: `${movie.title} has been added to your watchlist.`,
+        });
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'write',
+          requestResourceData: movie,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsSaving(false);
+      });
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open) {
+        onClose();
+        setIsSaved(false);
+      }
+    }}>
       <DialogContent className="max-w-4xl p-0 overflow-hidden bg-background border-white/10">
         <div className="flex flex-col md:flex-row h-full max-h-[90vh]">
           {/* Poster Section */}
@@ -117,13 +173,28 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
                       <Play className="w-5 h-5 fill-current" /> Watch Trailer
                     </Button>
                     <Button 
-                      variant="outline" 
-                      className="flex-1 gap-2 h-12 text-base border-white/10 hover:bg-white/5"
-                      onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(movie.title + " streaming")}`, "_blank")}
+                      variant="secondary" 
+                      className="flex-1 gap-2 h-12 text-base"
+                      onClick={handleSaveToWatchlist}
+                      disabled={isSaving || isSaved}
                     >
-                      <ExternalLink className="w-5 h-5" /> Where to Watch
+                      {isSaving ? (
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                      ) : isSaved ? (
+                        <CheckCircle2 className="w-5 h-5 text-green-500" />
+                      ) : (
+                        <Bookmark className="w-5 h-5" />
+                      )}
+                      {isSaved ? "Saved" : "Save to Watchlist"}
                     </Button>
                   </div>
+                  <Button 
+                    variant="ghost" 
+                    className="w-full gap-2 h-12 text-base border border-white/10 hover:bg-white/5"
+                    onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(movie.title + " streaming")}`, "_blank")}
+                  >
+                    <ExternalLink className="w-5 h-5" /> Where to Watch
+                  </Button>
                 </div>
               </div>
             </ScrollArea>

@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Clapperboard, Film, ChevronRight, LogIn, LogOut, User } from "lucide-react";
+import { Sparkles, Clapperboard, Film, ChevronRight, LogIn, LogOut, User, Bookmark } from "lucide-react";
 import { generatePersonalizedMovieRecommendations } from "@/ai/flows/generate-personalized-movie-recommendations";
 import { MovieRecommendationForm } from "@/components/movie/movie-recommendation-form";
 import { MovieCard } from "@/components/movie/movie-card";
 import { MovieDetailDialog } from "@/components/movie/movie-detail-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth, useUser, useFirestore, useCollection } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { collection, query, orderBy, limit } from "firebase/firestore";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function CineSagePage() {
   const [recommendations, setRecommendations] = useState<any[]>([]);
@@ -19,6 +21,15 @@ export default function CineSagePage() {
   
   const auth = useAuth();
   const { user } = useUser();
+  const { firestore } = useFirestore();
+
+  // Fetch saved recommendations if user is logged in
+  const savedQuery = user ? query(
+    collection(firestore, 'users', user.uid, 'savedRecommendations'),
+    orderBy('savedAt', 'desc'),
+    limit(6)
+  ) : null;
+  const { data: savedMovies } = useCollection(savedQuery);
 
   const handleLogin = async () => {
     const provider = new GoogleAuthProvider();
@@ -42,7 +53,7 @@ export default function CineSagePage() {
       });
       setRecommendations(response.recommendations);
       setTimeout(() => {
-        document.getElementById("recommendations-list")?.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("discovery-results")?.scrollIntoView({ behavior: "smooth" });
       }, 100);
     } catch (error) {
       console.error("Failed to fetch recommendations:", error);
@@ -77,8 +88,8 @@ export default function CineSagePage() {
                 </Button>
               </div>
             ) : (
-              <Button variant="primary" size="sm" onClick={handleLogin} className="gap-2">
-                <LogIn className="w-4 h-4" /> Login
+              <Button variant="outline" size="sm" onClick={handleLogin} className="gap-2 border-primary/50 text-primary hover:bg-primary/10">
+                <LogIn className="w-4 h-4" /> Sign In
               </Button>
             )}
           </div>
@@ -93,55 +104,84 @@ export default function CineSagePage() {
             AI-Powered Discovery
           </div>
           <h1 className="text-5xl md:text-7xl font-headline font-black tracking-tight animate-fade-in">
-            Discover Your Next <span className="text-primary italic">Cinematic</span> Journey
+            Your Personal <span className="text-primary italic">Cinematic</span> Oracle
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed animate-fade-in" style={{ animationDelay: "0.1s" }}>
-            Meet CineSage AI — your personal film expert. Tell us your mood, favorite genres, or themes, and we'll curate the perfect watch list.
+            Meet CineSage AI. Tell us your mood or favorite themes, and we'll curate the perfect cinematic experience tailored just for you.
           </p>
         </div>
       </header>
 
-      {/* Discovery Form Section */}
+      {/* Main Content Area */}
       <section className="px-6">
-        <div className="container mx-auto max-w-4xl bg-card border border-white/5 rounded-3xl p-8 md:p-12 shadow-2xl animate-fade-in" style={{ animationDelay: "0.2s" }}>
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-headline font-bold mb-3 flex items-center justify-center gap-3">
-              <Clapperboard className="w-8 h-8 text-primary" /> Start Discovery
-            </h2>
-            <p className="text-muted-foreground">Customize your preferences to receive tailored movie recommendations.</p>
-          </div>
-          
-          <MovieRecommendationForm onSubmit={handleFormSubmit} isLoading={isLoading} />
+        <div className="container mx-auto max-w-6xl">
+          <Tabs defaultValue="discover" className="space-y-12">
+            <div className="flex justify-center">
+              <TabsList className="bg-card/50 border border-white/10 p-1 rounded-xl">
+                <TabsTrigger value="discover" className="rounded-lg px-8 py-2 gap-2">
+                  <Clapperboard className="w-4 h-4" /> Discover
+                </TabsTrigger>
+                {user && (
+                  <TabsTrigger value="watchlist" className="rounded-lg px-8 py-2 gap-2">
+                    <Bookmark className="w-4 h-4" /> Watchlist
+                  </TabsTrigger>
+                )}
+              </TabsList>
+            </div>
+
+            <TabsContent value="discover" className="space-y-16 animate-fade-in">
+              <div className="max-w-4xl mx-auto bg-card border border-white/5 rounded-3xl p-8 md:p-12 shadow-2xl">
+                <div className="mb-10 text-center">
+                  <h2 className="text-3xl font-headline font-bold mb-3">Start Discovery</h2>
+                  <p className="text-muted-foreground">What kind of cinematic journey are you seeking today?</p>
+                </div>
+                <MovieRecommendationForm onSubmit={handleFormSubmit} isLoading={isLoading} />
+              </div>
+
+              {recommendations.length > 0 && (
+                <div id="discovery-results" className="space-y-12 pt-10">
+                  <div className="flex items-center gap-6">
+                    <h2 className="text-3xl font-headline font-bold shrink-0">The Sage's Picks</h2>
+                    <Separator className="flex-1 bg-white/5" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {recommendations.map((movie, index) => (
+                      <MovieCard key={index} movie={movie} onClick={() => handleMovieClick(movie)} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+
+            {user && (
+              <TabsContent value="watchlist" className="animate-fade-in">
+                <div className="space-y-12">
+                  <div className="flex items-center gap-6">
+                    <h2 className="text-3xl font-headline font-bold shrink-0">Your Watchlist</h2>
+                    <Separator className="flex-1 bg-white/5" />
+                  </div>
+                  {savedMovies && savedMovies.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                      {savedMovies.map((movie: any) => (
+                        <MovieCard key={movie.id} movie={movie} onClick={() => handleMovieClick(movie)} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-20 bg-card/20 rounded-3xl border border-dashed border-white/10">
+                      <Bookmark className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                      <h3 className="text-xl font-bold mb-2">Your watchlist is empty</h3>
+                      <p className="text-muted-foreground">Discover and save movies to see them here.</p>
+                      <Button variant="link" onClick={() => document.querySelector('[value="discover"]')?.dispatchEvent(new MouseEvent('click', {bubbles: true}))}>
+                        Go to Discovery
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+            )}
+          </Tabs>
         </div>
       </section>
-
-      {/* Recommendations List Section */}
-      {recommendations.length > 0 && (
-        <section id="recommendations-list" className="px-6 py-20 mt-10">
-          <div className="container mx-auto max-w-6xl space-y-12">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-              <div>
-                <h2 className="text-3xl font-headline font-bold mb-2">The Sage's Picks</h2>
-                <p className="text-muted-foreground">Based on your unique cinematic profile.</p>
-              </div>
-              <Separator className="flex-1 bg-white/5 md:mx-8" />
-              <div className="text-sm text-primary font-medium flex items-center gap-1">
-                Generated by CineSage AI <ChevronRight className="w-4 h-4" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {recommendations.map((movie, index) => (
-                <MovieCard
-                  key={index}
-                  movie={movie}
-                  onClick={() => handleMovieClick(movie)}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Footer Branding */}
       <footer className="mt-20 py-10 border-t border-white/5 text-center px-6">
