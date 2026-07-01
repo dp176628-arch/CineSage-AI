@@ -21,11 +21,13 @@ import {
   Film,
   Bookmark,
   CheckCircle2,
-  Loader2
+  Loader2,
+  Share2,
+  Plus
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useFirestore, useUser } from "@/firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { useToast } from "@/hooks/use-toast";
@@ -60,26 +62,26 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
   const handleSaveToWatchlist = () => {
     if (!user) {
       toast({
-        title: "Sign in required",
-        description: "Please log in to save movies to your watchlist.",
+        title: "Sign In Required",
+        description: "Authenticate to start your personal cinematic collection.",
         variant: "destructive",
       });
       return;
     }
 
     setIsSaving(true);
-    const movieId = movie.title.replace(/\s+/g, '-').toLowerCase();
+    const movieId = movie.title.replace(/\s+/g, '-').toLowerCase() + '-' + movie.releaseYear;
     const docRef = doc(firestore, 'users', user.uid, 'savedRecommendations', movieId);
 
     setDoc(docRef, {
       ...movie,
-      savedAt: new Date().toISOString(),
+      savedAt: serverTimestamp(),
     }, { merge: true })
       .then(() => {
         setIsSaved(true);
         toast({
-          title: "Saved!",
-          description: `${movie.title} has been added to your watchlist.`,
+          title: "Added to Watchlist",
+          description: `${movie.title} is now in your collection.`,
         });
       })
       .catch(async (error) => {
@@ -102,79 +104,79 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
         setIsSaved(false);
       }
     }}>
-      <DialogContent className="max-w-4xl p-0 overflow-hidden bg-background border-white/10">
+      <DialogContent className="max-w-5xl p-0 overflow-hidden bg-background border-white/10 rounded-[32px] shadow-2xl">
         <div className="flex flex-col md:flex-row h-full max-h-[90vh]">
-          {/* Poster Section */}
-          <div className="w-full md:w-2/5 relative aspect-[2/3] md:aspect-auto">
+          {/* Poster */}
+          <div className="w-full md:w-[45%] relative aspect-[2/3] md:aspect-auto">
             <Image
               src={movie.posterThumbnailUrl || placeholderUrl}
               alt={movie.title}
               fill
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-background md:hidden" />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-background/20" />
           </div>
 
-          {/* Info Section */}
-          <div className="w-full md:w-3/5 p-6 md:p-8 flex flex-col h-full bg-card/30">
-            <ScrollArea className="flex-1 pr-4">
-              <div className="space-y-6">
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <Badge className="bg-primary text-primary-foreground">{movie.releaseYear}</Badge>
-                    <div className="flex items-center gap-1 text-muted-foreground text-sm">
-                      <Calendar className="w-4 h-4" />
-                      Released
+          {/* Info */}
+          <div className="w-full md:w-[55%] p-8 md:p-12 flex flex-col h-full bg-card/20 backdrop-blur-xl">
+            <ScrollArea className="flex-1 pr-6 -mr-6">
+              <div className="space-y-10">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <Badge className="bg-primary text-white font-black px-3 py-1 rounded-lg tracking-wider">{movie.releaseYear}</Badge>
+                    <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-black uppercase tracking-widest">
+                      <Calendar className="w-3.5 h-3.5 text-primary" />
+                      Original Release
                     </div>
                   </div>
-                  <DialogTitle className="text-3xl md:text-4xl font-headline font-black mb-2">
+                  <DialogTitle className="text-4xl md:text-5xl font-headline font-black tracking-tighter leading-none">
                     {movie.title}
                   </DialogTitle>
                 </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-sm font-semibold text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Film className="w-4 h-4" /> Synopsis
+                <div className="space-y-8">
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                      <Film className="w-4 h-4" /> The Story
                     </h4>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {movie.synopsis}
+                    <p className="text-muted-foreground text-lg leading-relaxed font-medium italic opacity-90">
+                      "{movie.synopsis}"
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <h4 className="text-sm font-semibold text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <Clapperboard className="w-4 h-4" /> Director
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-4 border-t border-white/5">
+                    <div className="space-y-2">
+                      <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                        <Clapperboard className="w-3.5 h-3.5" /> Directed By
                       </h4>
-                      <p className="text-sm font-medium">{movie.director}</p>
+                      <p className="text-base font-bold tracking-tight">{movie.director}</p>
                     </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <Users className="w-4 h-4" /> Top Cast
+                    <div className="space-y-2">
+                      <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                        <Users className="w-3.5 h-3.5" /> Starring
                       </h4>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-2">
                         {movie.cast.map((actor, idx) => (
-                          <span key={idx} className="text-xs text-muted-foreground">
-                            {actor}{idx < movie.cast.length - 1 ? "," : ""}
-                          </span>
+                          <Badge key={idx} variant="outline" className="text-[10px] border-white/10 font-bold bg-white/5">
+                            {actor}
+                          </Badge>
                         ))}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-6 border-t border-white/5 space-y-4">
+                <div className="pt-10 space-y-4">
                   <div className="flex flex-col sm:flex-row gap-4">
                     <Button 
-                      className="flex-1 gap-2 h-12 text-base font-semibold"
+                      className="flex-1 gap-2 h-14 text-base font-black rounded-2xl shadow-xl shadow-primary/20"
                       onClick={() => window.open(movie.trailerLink, "_blank")}
                     >
                       <Play className="w-5 h-5 fill-current" /> Watch Trailer
                     </Button>
                     <Button 
                       variant="secondary" 
-                      className="flex-1 gap-2 h-12 text-base"
+                      className="flex-1 gap-2 h-14 text-base font-bold rounded-2xl border border-white/5 hover:bg-white/10"
                       onClick={handleSaveToWatchlist}
                       disabled={isSaving || isSaved}
                     >
@@ -183,17 +185,17 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
                       ) : isSaved ? (
                         <CheckCircle2 className="w-5 h-5 text-green-500" />
                       ) : (
-                        <Bookmark className="w-5 h-5" />
+                        <Plus className="w-5 h-5" />
                       )}
-                      {isSaved ? "Saved" : "Save to Watchlist"}
+                      {isSaved ? "In Watchlist" : "Add to List"}
                     </Button>
                   </div>
                   <Button 
                     variant="ghost" 
-                    className="w-full gap-2 h-12 text-base border border-white/10 hover:bg-white/5"
-                    onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(movie.title + " streaming")}`, "_blank")}
+                    className="w-full gap-2 h-12 text-sm font-bold border border-white/5 hover:bg-white/5 rounded-2xl opacity-60"
+                    onClick={() => window.open(`https://www.google.com/search?q=${encodeURIComponent(movie.title + " " + movie.releaseYear + " streaming")}`, "_blank")}
                   >
-                    <ExternalLink className="w-5 h-5" /> Where to Watch
+                    <ExternalLink className="w-4 h-4" /> Where to Stream
                   </Button>
                 </div>
               </div>
