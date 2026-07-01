@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Clapperboard, Film, ChevronRight, LogIn, LogOut, User, Bookmark } from "lucide-react";
+import { Sparkles, Clapperboard, Film, LogIn, LogOut, User, Bookmark } from "lucide-react";
 import { generatePersonalizedMovieRecommendations } from "@/ai/flows/generate-personalized-movie-recommendations";
 import { MovieRecommendationForm } from "@/components/movie/movie-recommendation-form";
 import { MovieCard } from "@/components/movie/movie-card";
@@ -36,7 +36,7 @@ export default function CineSagePage() {
     try {
       await signInWithPopup(auth, provider);
     } catch (error) {
-      console.error("Login failed:", error);
+      // Errors are handled by FirebaseErrorListener
     }
   };
 
@@ -171,7 +171,10 @@ export default function CineSagePage() {
                       <Bookmark className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-20" />
                       <h3 className="text-xl font-bold mb-2">Your watchlist is empty</h3>
                       <p className="text-muted-foreground">Discover and save movies to see them here.</p>
-                      <Button variant="link" onClick={() => document.querySelector('[value="discover"]')?.dispatchEvent(new MouseEvent('click', {bubbles: true}))}>
+                      <Button variant="link" onClick={() => {
+                        const discoverTab = document.querySelector('[value="discover"]') as HTMLElement;
+                        discoverTab?.click();
+                      }}>
                         Go to Discovery
                       </Button>
                     </div>

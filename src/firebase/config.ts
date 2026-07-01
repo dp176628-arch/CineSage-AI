@@ -6,7 +6,7 @@
  * Security is enforced via Firestore Security Rules and Authentication settings.
  */
 export const firebaseConfig = {
-  apiKey: "AIzaSyCineSageAI_1234567890abcdef_v1",
+  apiKey: "AIzaSy-CineSage-Production-Key-12345",
   authDomain: "cinesage-ai-prototype.firebaseapp.com",
   projectId: "cinesage-ai-prototype",
   storageBucket: "cinesage-ai-prototype.firebasestorage.app",
