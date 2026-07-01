@@ -1,12 +1,10 @@
-
 "use client";
 
 import React from "react";
 import Image from "next/image";
-import { Star, PlayCircle, Info, Calendar } from "lucide-react";
+import { Info, Clapperboard } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 interface MovieCardProps {
   movie: {
@@ -15,22 +13,22 @@ interface MovieCardProps {
     posterThumbnailUrl: string;
     synopsis: string;
     director: string;
-    cast: string[];
-    trailerLink: string;
+    cast?: string[];
+    trailerLink?: string;
   };
   onClick: () => void;
 }
 
 export function MovieCard({ movie, onClick }: MovieCardProps) {
-  // Using picsum seeds based on title to ensure consistent placeholders if real URLs are unavailable
+  // Using picsum seeds based on title to ensure consistent placeholders
   const placeholderUrl = `https://picsum.photos/seed/${encodeURIComponent(movie.title)}/400/600`;
 
   return (
     <Card 
-      className="group relative overflow-hidden bg-card border-white/5 hover:border-primary/50 transition-all duration-300 hover:shadow-2xl hover:shadow-primary/10 cursor-pointer animate-fade-in"
+      className="group relative overflow-hidden bg-card border-white/5 hover:border-primary/50 transition-all duration-300 hover:shadow-2xl hover:shadow-primary/10 cursor-pointer animate-fade-in flex flex-col h-full"
       onClick={onClick}
     >
-      <div className="aspect-[2/3] relative w-full overflow-hidden">
+      <div className="aspect-[2/3] relative w-full overflow-hidden shrink-0">
         <Image
           src={movie.posterThumbnailUrl || placeholderUrl}
           alt={movie.title}
@@ -48,30 +46,27 @@ export function MovieCard({ movie, onClick }: MovieCardProps) {
         </div>
       </div>
       
-      <CardContent className="p-4 space-y-2">
+      <CardContent className="p-4 space-y-2 flex-1 flex flex-col">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-headline text-lg font-bold line-clamp-1 group-hover:text-primary transition-colors">
+          <h3 className="font-headline text-base font-bold line-clamp-1 group-hover:text-primary transition-colors">
             {movie.title}
           </h3>
-          <Badge variant="secondary" className="bg-white/5 text-white/70">
+          <Badge variant="secondary" className="bg-white/5 text-white/70 text-[10px] px-1.5">
             {movie.releaseYear}
           </Badge>
         </div>
         
-        <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed mb-auto">
           {movie.synopsis}
         </p>
         
         <div className="pt-2 flex items-center gap-3">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
             <Clapperboard className="w-3 h-3" />
-            <span className="truncate">{movie.director}</span>
+            <span className="truncate max-w-[120px]">{movie.director}</span>
           </div>
         </div>
       </CardContent>
     </Card>
   );
 }
-
-// Hallucinated Clapperboard from lucide-react (Wait, let's use Clapperboard if it exists, otherwise use Film)
-import { Clapperboard as MovieIcon } from "lucide-react";
