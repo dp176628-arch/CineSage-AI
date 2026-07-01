@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User profile data including preferences and saved movie lists.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "favoriteGenres": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "SavedRecommendation": {
+      "title": "Saved Recommendation",
+      "description": "A movie recommendation saved by a user.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "releaseYear": { "type": "number" },
+        "posterThumbnailUrl": { "type": "string" },
+        "synopsis": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "releaseYear"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Store user specific details and settings."
+    },
+    "/users/{userId}/savedRecommendations/{recId}": {
+      "schema": "SavedRecommendation",
+      "description": "List of movies a user has saved for later."
+    }
+  }
+}

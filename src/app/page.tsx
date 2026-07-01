@@ -1,19 +1,35 @@
-
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Clapperboard, Film, ChevronRight, Play } from "lucide-react";
+import { Sparkles, Clapperboard, Film, ChevronRight, LogIn, LogOut, User } from "lucide-react";
 import { generatePersonalizedMovieRecommendations } from "@/ai/flows/generate-personalized-movie-recommendations";
 import { MovieRecommendationForm } from "@/components/movie/movie-recommendation-form";
 import { MovieCard } from "@/components/movie/movie-card";
 import { MovieDetailDialog } from "@/components/movie/movie-detail-dialog";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { useAuth, useUser } from "@/firebase";
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 
 export default function CineSagePage() {
   const [recommendations, setRecommendations] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState<any | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  
+  const auth = useAuth();
+  const { user } = useUser();
+
+  const handleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error("Login failed:", error);
+    }
+  };
+
+  const handleLogout = () => signOut(auth);
 
   const handleFormSubmit = async (values: any) => {
     setIsLoading(true);
@@ -25,7 +41,6 @@ export default function CineSagePage() {
         numRecommendations: 6,
       });
       setRecommendations(response.recommendations);
-      // Scroll to results
       setTimeout(() => {
         document.getElementById("recommendations-list")?.scrollIntoView({ behavior: "smooth" });
       }, 100);
@@ -43,6 +58,33 @@ export default function CineSagePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/30 pb-20">
+      {/* Navigation Bar */}
+      <nav className="border-b border-white/5 bg-background/50 backdrop-blur-md sticky top-0 z-50">
+        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Film className="text-primary w-6 h-6" />
+            <span className="text-xl font-headline font-black tracking-tighter">CineSage AI</span>
+          </div>
+          <div className="flex items-center gap-4">
+            {user ? (
+              <div className="flex items-center gap-4">
+                <div className="hidden md:flex items-center gap-2 text-sm text-muted-foreground">
+                  <User className="w-4 h-4" />
+                  {user.displayName}
+                </div>
+                <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-2">
+                  <LogOut className="w-4 h-4" /> Logout
+                </Button>
+              </div>
+            ) : (
+              <Button variant="primary" size="sm" onClick={handleLogin} className="gap-2">
+                <LogIn className="w-4 h-4" /> Login
+              </Button>
+            )}
+          </div>
+        </div>
+      </nav>
+
       {/* Hero Section */}
       <header className="relative py-20 px-6 overflow-hidden">
         <div className="container mx-auto max-w-5xl relative z-10 text-center space-y-6">
