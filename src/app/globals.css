@@ -1,30 +1,29 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 267 17% 15%;
+    --background: 267 17% 10%;
     --foreground: 0 0% 98%;
-    --card: 267 17% 18%;
+    --card: 267 17% 14%;
     --card-foreground: 0 0% 98%;
-    --popover: 267 17% 18%;
+    --popover: 267 17% 14%;
     --popover-foreground: 0 0% 98%;
     --primary: 273 76% 61%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 267 10% 25%;
+    --secondary: 267 10% 20%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 267 10% 25%;
+    --muted: 267 10% 20%;
     --muted-foreground: 267 10% 70%;
     --accent: 243 100% 71%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 267 10% 25%;
-    --input: 267 10% 25%;
+    --border: 267 10% 20%;
+    --input: 267 10% 20%;
     --ring: 273 76% 61%;
-    --radius: 0.75rem;
+    --radius: 1.25rem;
   }
 }
 
@@ -34,19 +33,47 @@
   }
   body {
     @apply bg-background text-foreground font-body antialiased;
-    background-image: radial-gradient(circle at 50% 0%, hsl(273 76% 25% / 0.15) 0%, transparent 50%);
+    background-image: radial-gradient(circle at 50% -20%, hsl(273 76% 40% / 0.15) 0%, transparent 60%);
+    background-attachment: fixed;
   }
 }
 
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
+}
+
 .glass-card {
-  @apply bg-card/50 backdrop-blur-md border border-white/5;
+  @apply bg-card/60 backdrop-blur-3xl border border-white/5;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.2);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.4);
 }

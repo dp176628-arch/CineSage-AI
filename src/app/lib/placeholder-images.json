@@ -1,29 +1,34 @@
-
 {
   "placeholderImages": [
     {
-      "id": "movie-hero",
-      "description": "Cinematic theater background",
-      "imageUrl": "https://picsum.photos/seed/cine1/1200/600",
+      "id": "app-hero",
+      "description": "Cinematic theater background for hero section",
+      "imageUrl": "https://picsum.photos/seed/movie-hero/1200/600",
       "imageHint": "cinema theater"
     },
     {
-      "id": "movie-poster-1",
-      "description": "Abstract movie poster",
-      "imageUrl": "https://picsum.photos/seed/m1/400/600",
+      "id": "movie-poster-default",
+      "description": "Default abstract movie poster placeholder",
+      "imageUrl": "https://picsum.photos/seed/movie-default/400/600",
       "imageHint": "movie poster"
     },
     {
-      "id": "movie-poster-2",
-      "description": "Action movie poster",
-      "imageUrl": "https://picsum.photos/seed/m2/400/600",
+      "id": "trending-1",
+      "description": "Trending movie poster placeholder 1",
+      "imageUrl": "https://picsum.photos/seed/trending1/400/600",
       "imageHint": "action movie"
     },
     {
-      "id": "movie-poster-3",
-      "description": "Sci-fi movie poster",
-      "imageUrl": "https://picsum.photos/seed/m3/400/600",
+      "id": "trending-2",
+      "description": "Trending movie poster placeholder 2",
+      "imageUrl": "https://picsum.photos/seed/trending2/400/600",
       "imageHint": "sci-fi movie"
+    },
+    {
+      "id": "trending-3",
+      "description": "Trending movie poster placeholder 3",
+      "imageUrl": "https://picsum.photos/seed/trending3/400/600",
+      "imageHint": "thriller movie"
     }
   ]
 }
