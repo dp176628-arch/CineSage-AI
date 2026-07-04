@@ -4,4 +4,9 @@
 runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
-  maxInstances: 1
+  maxInstances: 5
+  memory: 512Mi
+
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "REPLACE_WITH_YOUR_ACTUAL_KEY"
