@@ -63,7 +63,7 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
     if (!user) {
       toast({
         title: "Sign In Required",
-        description: "Authenticate to start your personal cinematic collection.",
+        description: "Authenticate to save this movie to your collection.",
         variant: "destructive",
       });
       return;
@@ -80,8 +80,8 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
       .then(() => {
         setIsSaved(true);
         toast({
-          title: "Added to Watchlist",
-          description: `${movie.title} is now in your collection.`,
+          title: "Success",
+          description: `${movie.title} added to your watchlist.`,
         });
       })
       .catch(async (error) => {
@@ -95,6 +95,28 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
       .finally(() => {
         setIsSaving(false);
       });
+  };
+
+  const handleShare = async () => {
+    const shareData = {
+      title: `CineSage AI: ${movie.title}`,
+      text: `Check out this movie recommendation from CineSage AI: ${movie.title} (${movie.releaseYear}). ${movie.synopsis}`,
+      url: window.location.origin,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        toast({
+          title: "Link Copied",
+          description: "Movie details copied to clipboard.",
+        });
+      }
+    } catch (err) {
+      console.error("Error sharing:", err);
+    }
   };
 
   return (
@@ -113,8 +135,17 @@ export function MovieDetailDialog({ movie, isOpen, onClose }: MovieDetailDialogP
               alt={movie.title}
               fill
               className="object-cover"
+              data-ai-hint="movie poster"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-background/20" />
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="absolute top-4 left-4 bg-black/20 backdrop-blur-md rounded-full text-white border border-white/10"
+              onClick={handleShare}
+            >
+              <Share2 className="w-5 h-5" />
+            </Button>
           </div>
 
           {/* Info */}
