@@ -5,7 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'CineSage AI - Movie Discovery',
-  description: 'AI-powered cinematic recommendations',
+  description: 'AI-powered cinematic recommendations tailored to your mood.',
+  manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

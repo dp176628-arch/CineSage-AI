@@ -26,7 +26,6 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function CineSagePage() {
   const [recommendations, setRecommendations] = useState<any[]>([]);
