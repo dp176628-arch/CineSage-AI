@@ -2,8 +2,6 @@
 
 /**
  * Firebase configuration object.
- * This configuration is public and safe to include in your client-side code.
- * Security is enforced via Firestore Security Rules and Authentication settings.
  */
 export const firebaseConfig = {
   apiKey: "AIzaSy-CineSage-Production-Key-12345",

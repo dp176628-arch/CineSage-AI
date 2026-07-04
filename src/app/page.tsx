@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { 
   Sparkles, 
   Film, 
@@ -20,6 +20,7 @@ import { useAuth, useUser, useFirestore, useCollection } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import {
   Carousel,
   CarouselContent,
@@ -38,9 +39,9 @@ export default function CineSagePage() {
   const { firestore } = useFirestore();
 
   const trendingMovies = [
-    { title: "Interstellar", releaseYear: 2014, director: "Christopher Nolan", synopsis: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", posterThumbnailUrl: PlaceHolderImages.find(i => i.id === 'trending-1')?.imageUrl, cast: ["Matthew McConaughey", "Anne Hathaway"], trailerLink: "https://www.youtube.com/watch?v=zSWdZVtXT7E" },
-    { title: "Dune: Part Two", releaseYear: 2024, director: "Denis Villeneuve", synopsis: "Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators.", posterThumbnailUrl: PlaceHolderImages.find(i => i.id === 'trending-2')?.imageUrl, cast: ["Timothée Chalamet", "Zendaya"], trailerLink: "https://www.youtube.com/watch?v=Way9Dexny3w" },
-    { title: "Inception", releaseYear: 2010, director: "Christopher Nolan", synopsis: "A thief who steals corporate secrets through the use of dream-sharing technology.", posterThumbnailUrl: PlaceHolderImages.find(i => i.id === 'trending-3')?.imageUrl, cast: ["Leonardo DiCaprio", "Joseph Gordon-Levitt"], trailerLink: "https://www.youtube.com/watch?v=YoHD9XEInc0" },
+    { title: "Interstellar", releaseYear: 2014, director: "Christopher Nolan", synopsis: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", posterThumbnailUrl: "https://picsum.photos/seed/trending1/400/600", cast: ["Matthew McConaughey", "Anne Hathaway"], trailerLink: "https://www.youtube.com/watch?v=zSWdZVtXT7E" },
+    { title: "Dune: Part Two", releaseYear: 2024, director: "Denis Villeneuve", synopsis: "Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators.", posterThumbnailUrl: "https://picsum.photos/seed/trending2/400/600", cast: ["Timothée Chalamet", "Zendaya"], trailerLink: "https://www.youtube.com/watch?v=Way9Dexny3w" },
+    { title: "Inception", releaseYear: 2010, director: "Christopher Nolan", synopsis: "A thief who steals corporate secrets through the use of dream-sharing technology.", posterThumbnailUrl: "https://picsum.photos/seed/trending3/400/600", cast: ["Leonardo DiCaprio", "Joseph Gordon-Levitt"], trailerLink: "https://www.youtube.com/watch?v=YoHD9XEInc0" },
   ];
 
   const savedQuery = useMemo(() => {
@@ -243,13 +244,4 @@ export default function CineSagePage() {
       />
     </div>
   );
-}
-
-function Badge({ children, variant = "default", className = "" }: { children: React.ReactNode, variant?: string, className?: string }) {
-  const base = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors";
-  const variants: any = {
-    default: "bg-primary text-primary-foreground",
-    outline: "border text-foreground",
-  };
-  return <div className={`${base} ${variants[variant]} ${className}`}>{children}</div>;
 }
