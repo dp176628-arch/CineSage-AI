@@ -14,6 +14,15 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
+  other: {
+    'mobile-web-app-capable': 'yes',
+    'apple-mobile-web-app-capable': 'yes',
+    'application-name': 'CineSage',
+    'apple-mobile-web-app-title': 'CineSage',
+    'theme-color': '#1a1625',
+    'msapplication-navbutton-color': '#1a1625',
+    'apple-mobile-web-app-status-bar-style': 'black-translucent',
+  }
 };
 
 export const viewport: Viewport = {
