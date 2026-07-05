@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { 
   Sparkles, 
   Film, 
@@ -10,7 +10,6 @@ import {
   ExternalLink,
   ChevronLeft,
   LayoutDashboard,
-  Clapperboard,
   Search,
   Zap
 } from "lucide-react";
@@ -121,7 +120,6 @@ export default function CineSagePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-20 safe-bottom">
-      {/* Premium Gradient Navbar */}
       <nav className="border-b border-white/5 bg-background/80 backdrop-blur-xl sticky top-0 z-50 pt-safe">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -168,7 +166,6 @@ export default function CineSagePage() {
           </TabsList>
 
           <TabsContent value="discover" className="space-y-12 animate-fade-in">
-            {/* Trending Carousel */}
             <section className="space-y-6">
               <div className="flex items-center justify-between px-2">
                 <h2 className="text-2xl font-black flex items-center gap-2 italic">
@@ -186,7 +183,6 @@ export default function CineSagePage() {
               </Carousel>
             </section>
 
-            {/* AI Sage Form Section */}
             <section className="relative">
               <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-accent/5 to-transparent rounded-[3rem] blur-3xl -z-10" />
               <div className="bg-card/40 backdrop-blur-3xl border border-white/10 rounded-[3rem] p-8 md:p-12 shadow-2xl relative overflow-hidden group">
@@ -204,7 +200,6 @@ export default function CineSagePage() {
               </div>
             </section>
 
-            {/* Recommendations Grid */}
             {recommendations.length > 0 && (
               <section id="discovery-results" className="space-y-8 animate-fade-in pb-10">
                 <div className="flex items-center gap-4">
