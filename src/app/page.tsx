@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -7,11 +8,11 @@ import {
   LogOut, 
   Bookmark, 
   TrendingUp, 
-  ExternalLink,
   ChevronLeft,
   LayoutDashboard,
   Search,
-  Zap
+  Zap,
+  ExternalLink
 } from "lucide-react";
 import { generatePersonalizedMovieRecommendations } from "@/ai/flows/generate-personalized-movie-recommendations";
 import { MovieRecommendationForm } from "@/components/movie/movie-recommendation-form";
