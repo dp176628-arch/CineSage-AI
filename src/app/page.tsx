@@ -18,6 +18,7 @@ import { generatePersonalizedMovieRecommendations } from "@/ai/flows/generate-pe
 import { MovieRecommendationForm } from "@/components/movie/movie-recommendation-form";
 import { MovieCard } from "@/components/movie/movie-card";
 import { MovieDetailDialog } from "@/components/movie/movie-detail-dialog";
+import { AdSense } from "@/components/ui/adsense";
 import { Button } from "@/components/ui/button";
 import { useAuth, useUser, useFirestore, useCollection } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
@@ -200,6 +201,8 @@ export default function CineSagePage() {
                 <MovieRecommendationForm onSubmit={handleFormSubmit} isLoading={isLoading} />
               </div>
             </section>
+
+            <AdSense className="max-w-4xl mx-auto" />
 
             {recommendations.length > 0 && (
               <section id="discovery-results" className="space-y-8 animate-fade-in pb-10">

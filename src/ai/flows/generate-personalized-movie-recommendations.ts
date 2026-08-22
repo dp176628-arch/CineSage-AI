@@ -1,36 +1,85 @@
-'use server';
-
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const GeneratePersonalizedMovieRecommendationsInputSchema = z.object({
-  genres: z.array(z.string()),
-  moods: z.array(z.string()),
-  keywords: z.array(z.string()).optional(),
-  numRecommendations: z.number().int().min(1).max(10).optional().default(6),
-});
-
-const MovieRecommendationSchema = z.object({
-  title: z.string(),
-  releaseYear: z.number(),
-  posterThumbnailUrl: z.string(),
-  synopsis: z.string(),
-  cast: z.array(z.string()),
-  director: z.string(),
-  trailerLink: z.string(),
-});
-
-const GeneratePersonalizedMovieRecommendationsOutputSchema = z.object({
-  recommendations: z.array(MovieRecommendationSchema),
-});
+// Client-side movie recommendations calling Gemini API directly to support static export and Spark plan deployment.
 
 export async function generatePersonalizedMovieRecommendations(input: any) {
-  const {output} = await ai.generate({
-    prompt: `You are an expert movie recommender. Based on the user's preferences, generate a list of personalized movie recommendations. Provide exactly ${input.numRecommendations} recommendations.
-    Genres: ${input.genres.join(', ')}
-    Moods: ${input.moods.join(', ')}
-    Keywords: ${input.keywords?.join(', ')}`,
-    output: { schema: GeneratePersonalizedMovieRecommendationsOutputSchema }
-  });
-  return output!;
+  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
+  
+  if (!apiKey) {
+    console.error("Missing NEXT_PUBLIC_GEMINI_API_KEY environment variable.");
+    throw new Error("Gemini API Key is not configured. Please configure NEXT_PUBLIC_GEMINI_API_KEY.");
+  }
+
+  const prompt = `You are an expert movie recommender. Based on the user's preferences, generate a list of personalized movie recommendations. Provide exactly ${input.numRecommendations || 6} recommendations.
+  Genres: ${input.genres.join(', ')}
+  Moods: ${input.moods.join(', ')}
+  Keywords: ${input.keywords?.join(', ')}`;
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: prompt,
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              recommendations: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    title: { type: "STRING" },
+                    releaseYear: { type: "INTEGER" },
+                    posterThumbnailUrl: { type: "STRING" },
+                    synopsis: { type: "STRING" },
+                    cast: {
+                      type: "ARRAY",
+                      items: { type: "STRING" },
+                    },
+                    director: { type: "STRING" },
+                    trailerLink: { type: "STRING" },
+                  },
+                  required: [
+                    "title",
+                    "releaseYear",
+                    "posterThumbnailUrl",
+                    "synopsis",
+                    "cast",
+                    "director",
+                    "trailerLink",
+                  ],
+                },
+              },
+            },
+            required: ["recommendations"],
+          },
+        },
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Gemini API request failed: ${response.statusText}. Details: ${errorText}`);
+  }
+
+  const data = await response.json();
+  const textContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!textContent) {
+    throw new Error("Invalid response format from Gemini API");
+  }
+
+  return JSON.parse(textContent);
 }
